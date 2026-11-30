@@ -27,6 +27,7 @@ oxc_span = { version = "0.158.0" }
 oxipng = { version = "10.2.1", default-features = false, features = [
 	"freestanding",
 ] }
+png = { version = "0.18.1" }
 pony = { git = "https://github.com/SilkRose/Pony", rev = "2802c5089477bd1952e85cdca6cd4e6750768d53", default-features = false, features = [
 	"fimfiction-api",
 	"number-format",

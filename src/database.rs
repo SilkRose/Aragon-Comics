@@ -48,11 +48,19 @@ impl Db {
 	}
 
 	pub async fn insert_panel_tx(
-		&self, comic_id: i32, number: Decimal, bytes_original: i32, bytes_compressed: i32,
+		&self, comic_id: i32, number: Decimal, width: i32, height: i32, bytes_original: i32,
+		bytes_compressed: i32,
 	) -> Result<(DbTransaction<'_>, Panel)> {
 		let mut tx = self.transaction().await?;
 		let panel = tx
-			.insert_panel(comic_id, number, bytes_original, bytes_compressed)
+			.insert_panel(
+				comic_id,
+				number,
+				width,
+				height,
+				bytes_original,
+				bytes_compressed,
+			)
 			.await?;
 		Ok((tx, panel))
 	}
@@ -346,25 +354,30 @@ pub trait DbExecutor {
 	}
 
 	async fn insert_panel(
-		&mut self, comic_id: i32, number: Decimal, bytes_original: i32, bytes_compressed: i32,
+		&mut self, comic_id: i32, number: Decimal, width: i32, height: i32, bytes_original: i32,
+		bytes_compressed: i32,
 	) -> Result<Panel> {
 		Ok(sqlx::query_as!(
 			Panel,
 			"INSERT INTO Panels
-				(comic_id, number, bytes_original, bytes_compressed)
+				(comic_id, number, width, height, bytes_original, bytes_compressed)
 			VALUES
-				($1, $2, $3, $4)
+				($1, $2, $3, $4, $5, $6)
 			ON CONFLICT (comic_id, number)
 			DO UPDATE SET
+				width = EXCLUDED.width,
+				height = EXCLUDED.height,
             revision = Panels.revision + 1,
             bytes_original = EXCLUDED.bytes_original,
             bytes_compressed = EXCLUDED.bytes_compressed,
             date_modified = now()
 			RETURNING
-				comic_id, number, revision, bytes_original,
+				comic_id, number, width, height, revision, bytes_original,
 				bytes_compressed, date_modified, date_created;",
 			comic_id,
 			number,
+			width,
+			height,
 			bytes_original,
 			bytes_compressed
 		)
@@ -377,7 +390,7 @@ pub trait DbExecutor {
 		Ok(sqlx::query_as!(
 			Panel,
 			"SELECT
-				comic_id, number, revision, bytes_original,
+				comic_id, number, width, height, revision, bytes_original,
 				bytes_compressed, date_modified, date_created
 			FROM Panels
 			WHERE
@@ -396,7 +409,7 @@ pub trait DbExecutor {
 		Ok(sqlx::query_as!(
 			Panel,
 			"SELECT
-				comic_id, number, revision, bytes_original,
+				comic_id, number, width, height, revision, bytes_original,
 				bytes_compressed, date_modified, date_created
 			FROM Panels
 			WHERE comic_id = $1

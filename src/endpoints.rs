@@ -16,9 +16,11 @@ use oxc_minifier::{Minifier, MinifierOptions};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use oxipng::{Options, optimize_from_memory};
+use png::Decoder;
 use rust_decimal::Decimal;
 use serde_json::json;
 use std::collections::{HashMap, HashSet};
+use std::io::Cursor;
 use std::str::FromStr;
 use tokio::fs;
 use tokio::sync::Mutex;
@@ -377,8 +379,19 @@ pub async fn set_comic_panel(
 		.map_err(|e| format!("Failed to compress image: {e}"))?
 	};
 	let compressed_bytes = data.len() as i32;
+	let decoder = Decoder::new(Cursor::new(data.as_slice()));
+	let reader = decoder.read_info()?;
+	let info = reader.info();
+	let (width, height) = (info.width as i32, info.height as i32);
 	let (tx, panel) = db
-		.insert_panel_tx(comic.id, number, original_bytes, compressed_bytes)
+		.insert_panel_tx(
+			comic.id,
+			number,
+			width,
+			height,
+			original_bytes,
+			compressed_bytes,
+		)
 		.await?;
 	if panel.revision > 1 {
 		s3client

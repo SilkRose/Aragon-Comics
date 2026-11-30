@@ -1,0 +1,2 @@
+ALTER TABLE Panels DROP COLUMN width;
+ALTER TABLE Panels DROP COLUMN height;
