@@ -437,6 +437,32 @@ pub trait DbExecutor {
 		.rows_affected())
 	}
 
+	async fn update_panel_dimensions(
+		&mut self, comic_id: i32, number: Decimal, width: i32, height: i32,
+	) -> Result<Panel> {
+		Ok(sqlx::query_as!(
+			Panel,
+			"UPDATE Panels
+			SET
+				width = $3,
+				height = $4
+			WHERE
+				comic_id = $1
+			AND
+				number = $2
+			RETURNING
+				comic_id, number, width, height, revision, bytes_original,
+				bytes_compressed, date_modified, date_created;",
+			comic_id,
+			number,
+			width,
+			height
+		)
+		.fetch_one(self.executor())
+		.await
+		.map_err(delete_err)?)
+	}
+
 	async fn get_comic_data(&mut self) -> Result<ComicData> {
 		Ok(sqlx::query_as!(
 			ComicData,
