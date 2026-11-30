@@ -85,7 +85,7 @@ pub async fn get_js() -> Result<impl Responder> {
 	match &js.is_empty() {
 		true => Ok(HttpResponse::InternalServerError().finish()),
 		false => Ok(HttpResponse::Ok()
-			.content_type("text/css; charset=utf-8")
+			.content_type("text/javascript; charset=utf-8")
 			.body(js.to_owned())),
 	}
 }
