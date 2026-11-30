@@ -51,26 +51,6 @@ async fn main() -> Result<()> {
 	let db = Db::new(&env_vars::database_url()).await?;
 	let mut db = Data(db);
 
-	let comics = db.get_all_comics().await?;
-	for comic in comics {
-		let panels = db.get_all_panels_by_comic(comic.id).await?;
-		for panel in panels {
-			let data = reqwest::Client::new()
-				.get(panel.link())
-				.send()
-				.await?
-				.bytes()
-				.await?;
-			println!("{}", panel.link());
-			let decoder = png::Decoder::new(std::io::Cursor::new(data));
-			let reader = decoder.read_info()?;
-			let info = reader.info();
-			let (width, height) = (info.width as i32, info.height as i32);
-			db.update_panel_dimensions(comic.id, panel.number, width, height)
-				.await?;
-		}
-	}
-
 	let http_client = HttpClient::new().await?;
 	let http_client = Data(http_client);
 

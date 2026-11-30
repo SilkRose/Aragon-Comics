@@ -55,8 +55,8 @@ impl Comic {
 pub struct Panel {
 	pub comic_id: i32,
 	pub number: Decimal,
-	pub width: Option<i32>,
-	pub height: Option<i32>,
+	pub width: i32,
+	pub height: i32,
 	pub revision: i32,
 	pub bytes_original: i32,
 	pub bytes_compressed: i32,

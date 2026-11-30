@@ -449,7 +449,8 @@ pub fn read_comic_html(
 		h1 { (heading) }
 		@for panel in panels {
 			div id = (panel.number) class = "panel" {
-				img src = (format!("{BUCKET_LINK}/{}", panel.key())) loading = "lazy" {}
+				img src = (format!("{BUCKET_LINK}/{}", panel.key()))
+					loading = "lazy" width = (panel.width) height = (panel.height) {}
 			}
 		}
 	};
