@@ -31,7 +31,7 @@ pub const SITE_NAME: &str = "Aragón Comics";
 pub const SITE_LINK: &str = if cfg!(debug_assertions) {
 	"http://127.0.0.1:4663"
 } else {
-	"https://aragon-comics.silkrose.dev"
+	"https://aragoncomics.com"
 };
 pub const BUCKET_NAME: &str = "comics-r2";
 pub const BUCKET_LINK: &str = "https://r2.aragoncomics.com";
