@@ -96,3 +96,8 @@ pub struct ComicData {
 	pub bytes_compressed: i64,
 	pub page_hits: i128,
 }
+
+pub enum EmbedImage {
+	Icon(String),
+	Panel(String),
+}

@@ -36,7 +36,7 @@ pub fn user_settings_html(users: Vec<User>, sessions: Vec<Session>) -> String {
 		(user_sessions_html(sessions))
 	};
 	html_builder()
-		.head(head_html(&title, description, &link))
+		.head(head_html(&title, description, &link, None))
 		.header(header_html(Pages::User, true))
 		.mane(mane)
 		.call()
@@ -154,7 +154,7 @@ pub fn home_html(user: Option<User>) -> String {
 		p { (description) }
 	};
 	html_builder()
-		.head(head_html(&title, description, SITE_LINK))
+		.head(head_html(&title, description, SITE_LINK, None))
 		.header(header_html(Pages::Home, user.is_some()))
 		.mane(mane)
 		.call()
@@ -219,7 +219,7 @@ pub fn comic_html(comics: Vec<(Comic, ComicPanelData)>, data: ComicData) -> Stri
 		}
 	};
 	html_builder()
-		.head(head_html(&title, description, &link))
+		.head(head_html(&title, description, &link, None))
 		.header(header_html(Pages::Comics, true))
 		.mane(mane)
 		.call()
@@ -431,27 +431,30 @@ pub fn manage_comic_html(comic: Comic, panels: Vec<Panel>) -> String {
 			}
 	};
 	html_builder()
-		.head(head_html(&title, description, &link))
+		.head(head_html(&title, description, &link, None))
 		.header(header_html(Pages::Comics, true))
 		.mane(mane)
 		.call()
 }
 
-pub fn read_comic_html(comic: Comic, panels: Vec<Panel>, admin: bool) -> String {
+pub fn read_comic_html(
+	comic: Comic, panels: Vec<Panel>, panel: Option<String>, admin: bool,
+) -> String {
 	let heading = comic.title.to_string();
 	let title: String = format!("{heading} - {SITE_NAME}");
 	let description = "Comics by Aragón";
 	let link = format!("{SITE_LINK}/comics/{}", comic.url_stub);
+	let panel = panel.map(EmbedImage::Panel);
 	let mane = html! {
 		h1 { (heading) }
 		@for panel in panels {
-			div class = "panel" {
+			div id = (panel.number) class = "panel" {
 				img src = (format!("{BUCKET_LINK}/{}", panel.key())) loading = "lazy" {}
 			}
 		}
 	};
 	html_builder()
-		.head(head_html(&title, description, &link))
+		.head(head_html(&title, description, &link, panel))
 		.header(header_html(Pages::Comics, admin))
 		.mane(mane)
 		.call()
@@ -459,7 +462,9 @@ pub fn read_comic_html(comic: Comic, panels: Vec<Panel>, admin: bool) -> String 
 
 // HTML components go below this comment:
 
-pub fn head_html(title: &str, description: &str, link: &str) -> PreEscaped<String> {
+pub fn head_html(
+	title: &str, description: &str, link: &str, image: Option<EmbedImage>,
+) -> PreEscaped<String> {
 	html! {
 		title { (title) };
 		meta charset = "UTF-8";
@@ -470,10 +475,18 @@ pub fn head_html(title: &str, description: &str, link: &str) -> PreEscaped<Strin
 		link rel = "canonical" href = (link);
 		meta property = "og:title" content = (title);
 		meta property = "og:description" content = (description);
-		// meta property = "og:image" content = { (format!("{SITE_LINK}/assets/cc-light-512.png")) };
 		meta property = "og:url" content = (link);
 		meta property = "og:type" content = "website";
 		meta property = "og:site_name" content = (SITE_NAME);
+		@if let Some(image) = image {
+			@let url = match image {
+				EmbedImage::Icon(ref url) | EmbedImage::Panel(ref url) => url,
+			};
+			meta property = "og:image" content = (url);
+			@if matches!(image, EmbedImage::Panel(_)) {
+				meta name = "twitter:card" content = "summary_large_image";
+			}
+		}
 		@let encode = encode_url(title);
 		link
 			rel = "alternate"
