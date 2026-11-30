@@ -4,6 +4,7 @@ use crate::error::Result;
 use crate::html_templates::*;
 use crate::structs::*;
 use crate::utility::*;
+use crate::{BUCKET_NAME, SITE_LINK, SITE_NAME};
 use crate::{FimficCfg, HttpClient};
 use actix_web::web::{Data, Path, Payload, Query, ThinData};
 use actix_web::{HttpRequest, HttpResponse, Responder, delete, get, post};
@@ -372,7 +373,7 @@ pub async fn set_comic_panel(
 	if panel.revision > 1 {
 		s3client
 			.delete_object()
-			.bucket("pony-r2")
+			.bucket(BUCKET_NAME)
 			.key(panel.previous_key())
 			.send()
 			.await
@@ -380,7 +381,7 @@ pub async fn set_comic_panel(
 	}
 	s3client
 		.put_object()
-		.bucket("pony-r2")
+		.bucket(BUCKET_NAME)
 		.content_type(String::from("image/png"))
 		.key(panel.key())
 		.content_length(compressed_bytes as i64)
@@ -404,7 +405,7 @@ pub async fn set_delete_panel(
 	let panel = db.get_panel(comic_id, number).await?;
 	s3client
 		.delete_object()
-		.bucket("pony-r2")
+		.bucket(BUCKET_NAME)
 		.key(panel.key())
 		.send()
 		.await

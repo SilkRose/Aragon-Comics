@@ -1,6 +1,6 @@
 use crate::structs::*;
 use crate::utility::{css_url, format_bytes, js_url};
-use crate::{SITE_LINK, SITE_NAME};
+use crate::{BUCKET_LINK, SITE_LINK, SITE_NAME};
 use bon::builder;
 use maud::{DOCTYPE, PreEscaped, html};
 use pony::number_format::format_number_i128;
@@ -150,7 +150,7 @@ pub fn home_html(user: Option<User>) -> String {
 	let title: String = format!("{heading} - {SITE_NAME}");
 	let description = "Nothing to see here…";
 	let mane = html! {
-		h1 { "Aragón Comics" }
+		h1 { (SITE_NAME) }
 		p { (description) }
 	};
 	html_builder()
@@ -351,7 +351,7 @@ pub fn manage_comic_html(comic: Comic, panels: Vec<Panel>) -> String {
 					id = (format!("active-{}", panel.number))
 					data-panel-number = (panel.number)
 					class = "panel-div" {
-					img class = "panel" src = (format!("https://r2.pony.sh/{}", panel.key())) loading = "lazy" {}
+					img class = "panel" src = (format!("{BUCKET_LINK}/{}", panel.key())) loading = "lazy" {}
 					div class = "panel-info" {
 						p {
 							b { "Number: " }
@@ -375,7 +375,7 @@ pub fn manage_comic_html(comic: Comic, panels: Vec<Panel>) -> String {
 					}
 					dialog id = (panel.number) closedby = "any" {
 						h2 { "Delete Panel" }
-						img src = (format!("https://r2.pony.sh/{}", panel.key())) loading = "lazy" {}
+						img src = (format!("{BUCKET_LINK}/{}", panel.key())) loading = "lazy" {}
 						p { "Are you sure you want to delete delete this panel?" }
 						span class = "spaced-row" {
 							button
@@ -440,13 +440,13 @@ pub fn manage_comic_html(comic: Comic, panels: Vec<Panel>) -> String {
 pub fn read_comic_html(comic: Comic, panels: Vec<Panel>, admin: bool) -> String {
 	let heading = comic.title.to_string();
 	let title: String = format!("{heading} - {SITE_NAME}");
-	let description = "Comic and panel management.";
+	let description = "Comics by Aragón";
 	let link = format!("{SITE_LINK}/comics/{}", comic.url_stub);
 	let mane = html! {
 		h1 { (heading) }
 		@for panel in panels {
 			div class = "panel" {
-				img src = (format!("https://r2.pony.sh/{}", panel.key())) loading = "lazy" {}
+				img src = (format!("{BUCKET_LINK}/{}", panel.key())) loading = "lazy" {}
 			}
 		}
 	};

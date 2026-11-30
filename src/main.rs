@@ -33,6 +33,8 @@ pub const SITE_LINK: &str = if cfg!(debug_assertions) {
 } else {
 	"https://aragon-comics.silkrose.dev"
 };
+pub const BUCKET_NAME: &str = "comics-r2";
+pub const BUCKET_LINK: &str = "https://r2.aragoncomics.com";
 
 #[actix_web::main]
 async fn main() -> Result<()> {

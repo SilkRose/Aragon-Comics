@@ -83,7 +83,7 @@ impl Panel {
 
 	pub fn link(&self) -> String {
 		format!(
-			"https://r2.pony.sh/{}/{}-{}",
+			"{BUCKET_LINK}/{}/{}-{}",
 			self.comic_id, self.number, self.revision
 		)
 	}
