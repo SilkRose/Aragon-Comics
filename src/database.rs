@@ -367,10 +367,10 @@ pub trait DbExecutor {
 			DO UPDATE SET
 				width = EXCLUDED.width,
 				height = EXCLUDED.height,
-            revision = Panels.revision + 1,
-            bytes_original = EXCLUDED.bytes_original,
-            bytes_compressed = EXCLUDED.bytes_compressed,
-            date_modified = now()
+				revision = Panels.revision + 1,
+				bytes_original = EXCLUDED.bytes_original,
+				bytes_compressed = EXCLUDED.bytes_compressed,
+				date_modified = now()
 			RETURNING
 				comic_id, number, width, height, revision, bytes_original,
 				bytes_compressed, date_modified, date_created;",
@@ -441,12 +441,12 @@ pub trait DbExecutor {
 		Ok(sqlx::query_as!(
 			ComicData,
 			r#"SELECT
-            (SELECT COUNT(*) FROM Comics) AS "comics!",
-            (SELECT COUNT(*) FROM Panels) AS "panels!",
-            (SELECT COALESCE(SUM(revision), 0) FROM Panels) AS "revisions!",
-            (SELECT COALESCE(SUM(bytes_original), 0) FROM Panels) AS "bytes_original!",
-            (SELECT COALESCE(SUM(bytes_compressed), 0) FROM Panels) AS "bytes_compressed!",
-            (SELECT COALESCE(SUM(page_hits), 0) FROM Comics)::BIGINT AS "page_hits!";"#
+				(SELECT COUNT(*) FROM Comics) AS "comics!",
+				(SELECT COUNT(*) FROM Panels) AS "panels!",
+				(SELECT COALESCE(SUM(revision), 0) FROM Panels) AS "revisions!",
+				(SELECT COALESCE(SUM(bytes_original), 0) FROM Panels) AS "bytes_original!",
+				(SELECT COALESCE(SUM(bytes_compressed), 0) FROM Panels) AS "bytes_compressed!",
+				(SELECT COALESCE(SUM(page_hits), 0) FROM Comics)::BIGINT AS "page_hits!";"#
 		)
 		.fetch_one(self.executor())
 		.await
