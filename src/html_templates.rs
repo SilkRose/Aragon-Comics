@@ -477,8 +477,7 @@ pub fn head_html(title: &str, description: &str, link: &str) -> PreEscaped<Strin
 		link
 			rel = "alternate"
 			type = "application/json+oembed"
-			href = { "/oembed?" (encode) }
-			title = (title);
+			href = { (SITE_LINK) "/oembed?" (encode) };
 		script src = (js_url()) {}
 
 	}
@@ -486,13 +485,7 @@ pub fn head_html(title: &str, description: &str, link: &str) -> PreEscaped<Strin
 
 fn encode_url(title: &str) -> String {
 	let mut encode = form_urlencoded::Serializer::new(String::new());
-	encode.append_pair("type", "rich");
-	encode.append_pair("version", "1.0");
-	encode.append_pair("provider_name", SITE_NAME);
-	encode.append_pair("provider_url", SITE_LINK);
 	encode.append_pair("title", title);
-	encode.append_pair("cache_age", "86400");
-	encode.append_pair("html", "");
 	encode.finish()
 }
 

@@ -17,6 +17,7 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use oxipng::{Options, optimize_from_memory};
 use rust_decimal::Decimal;
+use serde_json::json;
 use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 use tokio::fs;
@@ -241,9 +242,18 @@ pub async fn get_home(mut db: ThinData<Db>, session: MaybeSessionInfo) -> Result
 #[get("/oembed")]
 async fn oembed(query: Query<OEmbed>) -> Result<impl Responder> {
 	let embed = query.into_inner();
+	let json = json!({
+		"type": "rich",
+		"version": "1",
+		"provider_name": SITE_NAME,
+		"provider_url": SITE_LINK,
+		"title": &embed.title,
+		"cache_age": 86400,
+		"html": ""
+	});
 	Ok(HttpResponse::Ok()
-		.content_type("application/json+oembed")
-		.json(embed))
+		.content_type("application/json+oembed; charset=utf-8")
+		.json(json))
 }
 
 #[post("/comics/new")]

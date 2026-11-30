@@ -1,4 +1,4 @@
-use crate::SITE_LINK;
+use crate::{BUCKET_LINK, SITE_LINK};
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -28,17 +28,7 @@ pub enum Pages {
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct OEmbed {
-	pub r#type: String,
-	pub version: f32,
-	pub provider_name: String,
-	pub provider_url: String,
 	pub title: String,
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub author_name: Option<String>,
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub author_url: Option<String>,
-	pub cache_age: u32,
-	pub html: String,
 }
 
 #[derive(Debug, Clone)]
