@@ -465,6 +465,7 @@ pub fn head_html(title: &str, description: &str, link: &str) -> PreEscaped<Strin
 		meta charset = "UTF-8";
 		meta http-equiv = "X-UA-Compatible" content = "IE=edge";
 		meta name = "viewport" content = "width=device-width,initial-scale=1";
+		meta name = "theme-color" content = "#ffb58a";
 		link rel = "stylesheet" href = (css_url());
 		link rel = "canonical" href = (link);
 		meta property = "og:title" content = (title);
