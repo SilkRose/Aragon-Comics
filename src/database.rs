@@ -351,25 +351,62 @@ pub trait DbExecutor {
 		.map_err(update_err)?)
 	}
 
-	async fn update_comic_settings(
-		&mut self, id: i32, fimfic_blog_url: Option<String>, blog_cutoff_panel: Option<Decimal>,
-		comic_end_panel: Option<Decimal>,
+	async fn update_comic_blog_url(
+		&mut self, id: i32, fimfic_blog_url: Option<String>,
 	) -> Result<Comic> {
 		Ok(sqlx::query_as!(
 			Comic,
 			"UPDATE Comics
 			SET
 				fimfic_blog_url = $2,
-				blog_cutoff_panel = $3,
-				comic_end_panel = $4,
 				date_modified = now()
 			WHERE id = $1
 			RETURNING
 				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
 				comic_end_panel, date_modified, date_created;",
 			id,
-			fimfic_blog_url,
-			blog_cutoff_panel,
+			fimfic_blog_url
+		)
+		.fetch_one(self.executor())
+		.await
+		.map_err(update_err)?)
+	}
+
+	async fn update_comic_blog_cutoff(
+		&mut self, id: i32, blog_cutoff_panel: Option<Decimal>,
+	) -> Result<Comic> {
+		Ok(sqlx::query_as!(
+			Comic,
+			"UPDATE Comics
+			SET
+				blog_cutoff_panel = $2,
+				date_modified = now()
+			WHERE id = $1
+			RETURNING
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created;",
+			id,
+			blog_cutoff_panel
+		)
+		.fetch_one(self.executor())
+		.await
+		.map_err(update_err)?)
+	}
+
+	async fn update_comic_end_panel(
+		&mut self, id: i32, comic_end_panel: Option<Decimal>,
+	) -> Result<Comic> {
+		Ok(sqlx::query_as!(
+			Comic,
+			"UPDATE Comics
+			SET
+				comic_end_panel = $2,
+				date_modified = now()
+			WHERE id = $1
+			RETURNING
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created;",
+			id,
 			comic_end_panel
 		)
 		.fetch_one(self.executor())
@@ -418,7 +455,7 @@ pub trait DbExecutor {
 		.map_err(insert_err)?)
 	}
 
-	async fn get_panel(&mut self, comic_id: i32, number: Decimal) -> Result<Panel> {
+	async fn get_panel_opt(&mut self, comic_id: i32, number: Decimal) -> Result<Option<Panel>> {
 		Ok(sqlx::query_as!(
 			Panel,
 			"SELECT
@@ -432,9 +469,16 @@ pub trait DbExecutor {
 			comic_id,
 			number
 		)
-		.fetch_one(self.executor())
+		.fetch_optional(self.executor())
 		.await
 		.map_err(delete_err)?)
+	}
+
+	async fn get_panel(&mut self, comic_id: i32, number: Decimal) -> Result<Panel> {
+		Ok(self
+			.get_panel_opt(comic_id, number)
+			.await?
+			.ok_or_else(db_expect)?)
 	}
 
 	async fn get_all_panels_by_comic(&mut self, comic_id: i32) -> Result<Vec<Panel>> {

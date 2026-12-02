@@ -421,7 +421,7 @@ pub async fn set_delete_panel(
 	path: Path<(i32, String)>, mut db: ThinData<Db>, s3client: ThinData<Client>, _: SessionInfo,
 ) -> Result<impl Responder> {
 	let (comic_id, number) = path.into_inner();
-	let Ok(_) = db.get_comic_by_id(comic_id).await else {
+	let Ok(comic) = db.get_comic_by_id(comic_id).await else {
 		return Ok(HttpResponse::NotFound().finish());
 	};
 	let number = Decimal::from_str(&number)?;
@@ -434,6 +434,16 @@ pub async fn set_delete_panel(
 		.await
 		.map_err(|e| format!("Failed to delete image: {e}"))?;
 	db.delete_panel(comic_id, number).await?;
+	if let Some(blog_cutoff) = comic.blog_cutoff_panel
+		&& blog_cutoff == panel.number
+	{
+		db.update_comic_blog_cutoff(comic_id, None).await?;
+	}
+	if let Some(end_panel) = comic.comic_end_panel
+		&& end_panel == panel.number
+	{
+		db.update_comic_end_panel(comic_id, None).await?;
+	}
 	Ok(HttpResponse::Ok().finish())
 }
 
@@ -493,4 +503,77 @@ pub async fn get_comic(
 	Ok(HttpResponse::Ok()
 		.content_type("text/html; charset=utf-8")
 		.body(page))
+}
+
+#[get("/comics/update/{id}/blog-url")]
+pub async fn set_update_comic_blog_url(
+	path: Path<i32>, queries: Query<HashMap<String, String>>, mut db: ThinData<Db>, _: SessionInfo,
+) -> Result<impl Responder> {
+	let id = path.into_inner();
+	let Ok(comic) = db.get_comic_by_id(id).await else {
+		return Ok(HttpResponse::NotFound().finish());
+	};
+	let Some(blog_url) = queries.into_inner().get("blog_url").cloned() else {
+		let msg = "Missing blog url parameter.";
+		return Ok(HttpResponse::BadRequest().body(msg));
+	};
+	let blog_url = Some(blog_url).filter(|s| !s.is_empty());
+	db.update_comic_blog_url(id, blog_url).await?;
+	Ok(HttpResponse::SeeOther()
+		.append_header(("Location", format!("/comics/manage/{}", comic.url_stub)))
+		.finish())
+}
+
+#[get("/comics/update/{id}/blog-cutoff")]
+pub async fn set_update_comic_blog_cutoff(
+	path: Path<i32>, queries: Query<HashMap<String, String>>, mut db: ThinData<Db>, _: SessionInfo,
+) -> Result<impl Responder> {
+	let id = path.into_inner();
+	let Ok(comic) = db.get_comic_by_id(id).await else {
+		return Ok(HttpResponse::NotFound().finish());
+	};
+	let Some(blog_cutoff) = queries.into_inner().get("blog_cutoff").cloned() else {
+		let msg = "Missing blog cutoff parameter.";
+		return Ok(HttpResponse::BadRequest().body(msg));
+	};
+	let blog_cutoff = Some(blog_cutoff)
+		.filter(|s| s != "none")
+		.and_then(|number| Decimal::from_str(&number).ok());
+	if let Some(number) = blog_cutoff
+		&& db.get_panel_opt(id, number).await?.is_none()
+	{
+		let msg = "Panel not found in comic.";
+		return Ok(HttpResponse::BadRequest().body(msg));
+	}
+	db.update_comic_blog_cutoff(id, blog_cutoff).await?;
+	Ok(HttpResponse::SeeOther()
+		.append_header(("Location", format!("/comics/manage/{}", comic.url_stub)))
+		.finish())
+}
+
+#[get("/comics/update/{id}/end-panel")]
+pub async fn set_update_comic_end_panel(
+	path: Path<i32>, queries: Query<HashMap<String, String>>, mut db: ThinData<Db>, _: SessionInfo,
+) -> Result<impl Responder> {
+	let id = path.into_inner();
+	let Ok(comic) = db.get_comic_by_id(id).await else {
+		return Ok(HttpResponse::NotFound().finish());
+	};
+	let Some(end_panel) = queries.into_inner().get("end_panel").cloned() else {
+		let msg = "Missing end panel parameter.";
+		return Ok(HttpResponse::BadRequest().body(msg));
+	};
+	let end_panel = Some(end_panel)
+		.filter(|s| s != "none")
+		.and_then(|number| Decimal::from_str(&number).ok());
+	if let Some(number) = end_panel
+		&& db.get_panel_opt(id, number).await?.is_none()
+	{
+		let msg = "Panel not found in comic.";
+		return Ok(HttpResponse::BadRequest().body(msg));
+	}
+	db.update_comic_end_panel(id, end_panel).await?;
+	Ok(HttpResponse::SeeOther()
+		.append_header(("Location", format!("/comics/manage/{}", comic.url_stub)))
+		.finish())
 }
