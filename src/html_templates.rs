@@ -453,6 +453,7 @@ pub fn read_comic_html(
 					loading = "lazy" width = (panel.width) height = (panel.height) {}
 			}
 		}
+		script { "scrollToPanel()" }
 	};
 	html_builder()
 		.head(head_html(&title, description, &link, panel))

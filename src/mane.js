@@ -358,3 +358,14 @@ async function deleteData(id) {
 		window.document.location = `/comics/manage/${comic_id}/delete`;
 	}
 }
+
+function scrollToPanel() {
+	const params = new URLSearchParams(window.location.search);
+	let panel = params.get("panel") ?? window.location.hash.slice(1);
+	if (!panel) return;
+	panel = panel.replace(/^panel-/, "");
+	document.getElementById(panel)?.scrollIntoView({
+		behavior: "auto",
+		block: "center"
+	});
+}
