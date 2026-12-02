@@ -233,12 +233,58 @@ pub fn manage_comic_html(comic: Comic, panels: Vec<Panel>) -> String {
 	let mane = html! {
 		h1 { a href = (comic.link()) { (comic.title) sup { "↗" } } " - Manage" }
 		p { (description) }
-		h2 { "Rename Comic" }
+		h2 { "Comic Settings" }
 		p { "Rename the comic. (Updates the link in the process.)" }
 		form class = "row" method = "get" action = (format!("/comics/rename/{}", comic.id)) {
 			label for = "title" { "Title:" }
 			(input_text_required("title", "title", 1, 256))
 			button type = "submit" { "Rename" }
+		}
+		p { "Fimfiction blog link." }
+		form class = "row" method = "get" action = (format!("/comics/update/{}/blog-url", comic.id)) {
+			label for = "blog_url" { "Link:" }
+			(input_text_value_required("blog_url", "blog_url", 1, 256, &comic.fimfic_blog_url))
+			button type = "submit" { "Update" }
+		}
+		p { "Fimfiction blog cutoff panel." }
+		form class = "row" method = "get" action = (format!("/comics/update/{}/blog-cutoff", comic.id)) {
+			label for = "blog_cutoff" { "Cutoff panel:" }
+			select id = "blog_cutoff" name = "blog_cutoff" {
+				option value = "none" { "None" }
+				@if let Some(setting) = comic.blog_cutoff_panel {
+					@for panel in &panels {
+						@match setting == panel.number {
+							true => option value = (panel.number) selected { (panel.number) },
+							false => option value = (panel.number) { (panel.number) },
+						}
+					}
+				} @else {
+					@for panel in &panels {
+						option value = (panel.number) { (panel.number) }
+					}
+				}
+			}
+			button type = "submit" { "Update" }
+		}
+		p { "End panel for comment reminder." }
+		form class = "row" method = "get" action = (format!("/comics/update/{}/end-panel", comic.id)) {
+			label for = "end_panel" { "Ending panel:" }
+			select id = "end_panel" name = "end_panel" {
+				option value = "none" { "None" }
+				@if let Some(setting) = comic.comic_end_panel {
+					@for panel in &panels {
+						@match setting == panel.number {
+							true => option value = (panel.number) selected { (panel.number) },
+							false => option value = (panel.number) { (panel.number) },
+						}
+					}
+				} @else {
+					@for panel in &panels {
+						option value = (panel.number) { (panel.number) }
+					}
+				}
+			}
+			button type = "submit" { "Update" }
 		}
 		h2 { "Copy Data" }
 		p { "Copy relevant data to the comic." }
@@ -452,6 +498,28 @@ pub fn read_comic_html(
 				img src = (format!("{BUCKET_LINK}/{}", panel.key()))
 					loading = "lazy" width = (panel.width) height = (panel.height) {}
 			}
+			@if let Some(ref blog_url) = comic.fimfic_blog_url &&
+				let Some(number) = comic.comic_end_panel
+				&& number == panel.number {
+				div class = "comment-reminder" {
+					p {
+						"Thank you for reading my comic! If you decide to stop reading here, "
+						"I would appreciate any comments left on my blog for this comic on Fimfiction."
+					}
+					h2 { a href = (format!("{blog_url}#add_comment_box")) { "Click here to leave a comment!" sup { "↗" } } }
+					h2 { a href = (format!("{blog_url}#story_comments")) { "Click here to read all comments!" sup { "↗" } } }
+				}
+			}
+		}
+		@if let Some(ref blog_url) = comic.fimfic_blog_url {
+			div class = "comment-reminder" {
+				p {
+					"Thank you for reading my comic! If you would be so kind, I appreciate "
+					"any comments left on my blog for this comic on Fimfiction."
+				}
+				h2 { a href = (format!("{blog_url}#add_comment_box")) { "Click here to leave a comment!" sup { "↗" } } }
+				h2 { a href = (format!("{blog_url}#story_comments")) { "Click here to read all comments!" sup { "↗" } } }
+			}
 		}
 		script { "scrollToPanel()" }
 	};
@@ -539,6 +607,21 @@ fn input_text_required(id: &str, name: &str, min: u32, max: u32) -> PreEscaped<S
 			name = (name)
 			minlength = (min)
 			maxlength = (max)
+			required {}
+	)
+}
+
+fn input_text_value_required(
+	id: &str, name: &str, min: u32, max: u32, value: &Option<String>,
+) -> PreEscaped<String> {
+	html!	(
+		input
+			id = (id)
+			type = "text"
+			name = (name)
+			minlength = (min)
+			maxlength = (max)
+			value = (value.clone().unwrap_or_default())
 			required {}
 	)
 }
