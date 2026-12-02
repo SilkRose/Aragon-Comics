@@ -259,7 +259,8 @@ pub trait DbExecutor {
 			VALUES
 				($1, $2)
 			RETURNING
-				id, title, url_stub, page_hits, date_modified, date_created;",
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created;",
 			title,
 			url_stub
 		)
@@ -272,7 +273,8 @@ pub trait DbExecutor {
 		Ok(sqlx::query_as!(
 			Comic,
 			"SELECT
-				id, title, url_stub, page_hits, date_modified, date_created
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created
 			FROM Comics
 			WHERE id = $1;",
 			id
@@ -286,7 +288,8 @@ pub trait DbExecutor {
 		Ok(sqlx::query_as!(
 			Comic,
 			"SELECT
-				id, title, url_stub, page_hits, date_modified, date_created
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created
 			FROM Comics
 			WHERE url_stub = $1;",
 			url_stub
@@ -302,7 +305,8 @@ pub trait DbExecutor {
 			"UPDATE Comics SET page_hits = page_hits + 1
 			WHERE url_stub = $1
 			RETURNING
-				id, title, url_stub, page_hits, date_modified, date_created;",
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created;",
 			url_stub
 		)
 		.fetch_one(self.executor())
@@ -314,7 +318,8 @@ pub trait DbExecutor {
 		Ok(sqlx::query_as!(
 			Comic,
 			"SELECT
-				id, title, url_stub, page_hits, date_modified, date_created
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created
 			FROM Comics
 			ORDER BY date_created DESC;",
 		)
@@ -335,10 +340,37 @@ pub trait DbExecutor {
 				date_modified = now()
 			WHERE id = $1
 			RETURNING
-				id, title, url_stub, page_hits, date_modified, date_created;",
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created;",
 			id,
 			new_stub,
 			new_title
+		)
+		.fetch_one(self.executor())
+		.await
+		.map_err(update_err)?)
+	}
+
+	async fn update_comic_settings(
+		&mut self, id: i32, fimfic_blog_url: Option<String>, blog_cutoff_panel: Option<Decimal>,
+		comic_end_panel: Option<Decimal>,
+	) -> Result<Comic> {
+		Ok(sqlx::query_as!(
+			Comic,
+			"UPDATE Comics
+			SET
+				fimfic_blog_url = $2,
+				blog_cutoff_panel = $3,
+				comic_end_panel = $4,
+				date_modified = now()
+			WHERE id = $1
+			RETURNING
+				id, title, url_stub, page_hits, fimfic_blog_url, blog_cutoff_panel,
+				comic_end_panel, date_modified, date_created;",
+			id,
+			fimfic_blog_url,
+			blog_cutoff_panel,
+			comic_end_panel
 		)
 		.fetch_one(self.executor())
 		.await

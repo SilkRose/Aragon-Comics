@@ -37,6 +37,9 @@ pub struct Comic {
 	pub title: String,
 	pub url_stub: String,
 	pub page_hits: i64,
+	pub fimfic_blog_url: Option<String>,
+	pub blog_cutoff_panel: Option<Decimal>,
+	pub comic_end_panel: Option<Decimal>,
 	pub date_modified: DateTime<Utc>,
 	pub date_created: DateTime<Utc>,
 }
