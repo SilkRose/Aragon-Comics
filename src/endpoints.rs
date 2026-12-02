@@ -459,6 +459,23 @@ pub async fn get_comic_bbcode(
 		bbcode.push_str("[img]");
 		bbcode.push_str(&panel.link());
 		bbcode.push_str("[/img]\n");
+		if let Some(cutoff_panel) = comic.blog_cutoff_panel
+			&& panel.number == cutoff_panel
+		{
+			break;
+		}
+	}
+	if comic.blog_cutoff_panel.is_some() {
+		bbcode.push_str("[size=1.25em]Due to limitations of Fimfiction blogs,");
+		bbcode.push_str(" the rest of this comic must be read on");
+		bbcode.push_str(" my personal website.[/size]\n");
+		bbcode.push_str("[h2][url=");
+		bbcode.push_str(&comic.full_link());
+		if let Some(cutoff_panel) = comic.blog_cutoff_panel {
+			bbcode.push_str("#panel-");
+			bbcode.push_str(&cutoff_panel.to_string());
+		}
+		bbcode.push_str("]Click here to continue reading![/url]\n");
 	}
 	bbcode.push_str("[/center]");
 	Ok(HttpResponse::Ok()
